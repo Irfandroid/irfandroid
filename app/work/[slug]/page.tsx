@@ -43,7 +43,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <div className="meta-line"><span>{frontmatter.status}</span><span>{frontmatter.year}</span></div>
           <h1>{frontmatter.title}</h1>
           <p className="case-summary">{frontmatter.summary}</p>
-          <div className="case-meta"><div><span>Role</span><p>{frontmatter.role.join(" / ")}</p></div><div><span>Stack / focus</span><p>{frontmatter.technologies.join(" / ")}</p></div><a className="text-link" href={frontmatter.repository} target="_blank" rel="noreferrer">Repository <ArrowUpRight size={15} /></a></div>
+          <div className="case-meta"><div><span>Role</span><p>{frontmatter.role.join(" / ")}</p></div><div><span>Stack / focus</span><p>{frontmatter.technologies.join(" / ")}</p></div><a className="text-link" href={frontmatter.repository} target="_blank" rel="noreferrer">Repository <ArrowUpRight size={15} /></a>{frontmatter.demo && <a className="text-link" href={frontmatter.demo} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={15} /></a>}</div>
         </header>
         <div className="case-cover"><Image src={frontmatter.cover} alt={`Visual artifact for ${frontmatter.title}`} fill sizes="(max-width: 900px) 100vw, 80vw" priority /></div>
         <article className="prose prose-stone prose-lg max-w-none">{body}</article>

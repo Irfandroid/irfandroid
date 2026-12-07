@@ -1,0 +1,85 @@
+---
+title: "DecisionDesk"
+slug: "decisiondesk"
+status: "PROTOTYPE"
+year: "2026"
+featured: false
+summary: "An AI-assisted credit decisioning service where a trained risk model proposes, deterministic policy guardrails can override, and every outcome is written to an append-only audit log."
+role:
+  - "Project owner"
+  - "Model, policy engine, and frontend"
+repository: "https://github.com/Irfandroid/decisiondesk"
+demo: "https://irfandroid.github.io/decisiondesk/"
+technologies:
+  - "Python"
+  - "PostgreSQL / Supabase RPC"
+  - "Logistic regression"
+  - "Vanilla JS"
+  - "GitHub Actions"
+cover: "/images/projects/decisiondesk/cover.svg"
+order: 1
+---
+
+## Context
+
+Retail lending fails in two opposite directions. Manual underwriting does not scale: every application waits for a reviewer, so intake queues grow and strong applicants are delayed by days. Fully automated scoring is not auditable: a model alone cannot enforce hard policy such as age, debt service, or employment, and it leaves no evidence trail when someone asks why a loan was approved.
+
+DecisionDesk sits between those two failures. Clear cases move straight through, ambiguous cases are forced to a human reviewer, and the reason for every outcome stays queryable after the fact.
+
+## What I built
+
+- A logistic-regression risk model trained in Python on the Statlog German Credit dataset, exported as SQL so a new model is a data change instead of a code deploy.
+- A Postgres policy engine that validates input, applies deterministic guardrails, and writes the application, decision, and audit event in one transaction.
+- A reviewer flow that approves or rejects a flagged case with a name, note, and PIN, and refuses to touch an application that already has a decision.
+- A static frontend on GitHub Pages that talks to Supabase only through validated RPC functions.
+- CI that runs unit tests, applies the schema to a Postgres service, runs the SQL smoke test, and builds the Docker image.
+
+## Architecture
+
+<ArchitectureFlow steps={["Application intake", "Validation + rate limit", "Model score", "Policy guardrails", "Decision", "Human review (PIN)", "Append-only audit log"]} />
+
+The browser posts an application to `lp_submit_application`. Inside one transaction the function validates every field, applies a per-IP rate limit, scores the application with the active model weights, and runs the guardrails. Hard policy flags reject immediately; a clean low-risk application approves automatically; everything else returns `manual_review`. The reviewer function re-checks the PIN, stops on an already-decided application, and appends an audit event.
+
+Storage is Postgres with row-level security on every table: direct reads and writes are denied, and only the RPC functions run with a pinned `search_path`. Rate limiting is stored in Postgres against a salted hash of the IP, so the raw address is never written.
+
+## Result
+
+The holdout split is 200 of the 1,000 rows. Measured on that split, not on production traffic:
+
+| Metric | Value |
+| --- | --- |
+| Holdout AUC | 0.6817 |
+| Accuracy | 0.655 |
+| Bad-class precision / recall | 0.50 / 0.20 |
+
+Correctness evidence: 9 Python unit tests (feature mapping, artifact integrity, AUC floor, risk monotonicity, sigmoid bounds), a SQL smoke test covering auto approval, PIN review, and duplicate-review protection, and a live integration test against the deployed database. All pass. The integration test submits a prime applicant, an over-leveraged applicant, and a thin file, then asserts the routing each one receives, followed by a queue listing and dashboard totals.
+
+## Technical decisions
+
+<TechnicalDecision
+  problem="A model score alone cannot explain a rejection or enforce hard lending policy."
+  decision="Put deterministic guardrails in SQL beside the model, and let a flag override a favourable score."
+  reason="Policy has to be testable and explainable on its own, independent of what the model learned."
+  tradeoff="Rules are duplicated if another system also enforces them, and thresholds need a real policy owner."
+/>
+
+<TechnicalDecision
+  problem="A credit decision needs a defensible record of who decided what, and when."
+  decision="Append-only audit table written in the same transaction as the decision, with no update or delete grants to the API role."
+  reason="If the log can be edited separately from the decision, it is not evidence."
+  tradeoff="Storage grows and will need a retention policy; the demo has none yet."
+/>
+
+## Constraints and limitations
+
+The model is a portfolio artifact, not a production credit model. The dataset is 1,000 German credit applications from 1994, while the currency and policy assumptions are Indonesian, so the features were kept scale-free and amount and debt service are handled by the guardrails instead. AUC 0.6817 is adequate for a demo and far from real money.
+
+There is a single shared reviewer PIN (stored as a bcrypt hash), no KYC or document verification, no per-reviewer accounts, and no authentication on the frontend console. Rate limiting lives in Postgres rather than at the edge, so an attacker with many addresses can still create load.
+
+## Failure study
+
+<FailureStudy items={[{ problem: "Recall on bad payers is low at 0.20", cause: "A linear model on nine scale-free features separates the middle of the distribution poorly; most bad payers score close to good ones.", experiment: "Compare a calibrated gradient-boosted model on the same split and report precision at a fixed review budget instead of raw accuracy." }, { problem: "Reviewed cases depend on a shared PIN", cause: "The demo has one reviewer credential, so the audit log proves a decision happened but not which person made it.", experiment: "Add per-reviewer accounts and record the reviewer identity in the audit event." }, { problem: "Thresholds are not tied to a cost model", cause: "Auto-approve and auto-reject bands were chosen for demo behaviour, not from expected loss.", experiment: "Set bands from an explicit cost of a bad loan versus a lost good loan, and show the trade-off curve." }]} />
+
+## Reflection
+
+The interesting part of this system is not the model. It is the ordering of authority: the model proposes, policy can override, a human settles what is ambiguous, and the database records the sequence. Each layer is smaller than the problem and easier to defend alone, which is exactly why combining them stays honest.
