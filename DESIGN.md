@@ -47,14 +47,14 @@ Use rules, whitespace, and one dark contact block instead of floating cards. No 
 
 ## 6. Motion & Interaction
 
-- One restrained IntersectionObserver reveal uses opacity with small up/left/right translations to make the editorial split composition readable as it enters view. Hover movement is limited to image crop, underline, and button feedback.
+- Content is visible on first paint. No scroll-triggered hiding or JavaScript reveal gate. Hover movement is limited to image crop, underline, and button feedback.
 - Interactive UI stays below 300ms and uses a short exponential ease-out.
 - Header scrolled state uses an IntersectionObserver sentinel, never a scroll event listener.
 - Reduced motion removes movement while preserving visible content and focus transitions.
 
 ## 7. Content Architecture
 
-- Next.js App Router with static export. Server Components by default; header and reveal wrapper are the only interaction layers.
+- Next.js App Router with static export. Server Components by default; the header is the only client interaction layer.
 - `content/projects/*.mdx` holds case-study evidence. `data/*.ts` holds stable site, experience, principles, and process copy.
 - Primary navigation follows the recruiter scan path: Work, Experience, About, and Contact. Thinking, process, skills, and education remain available in the page narrative.
 - Qalbu preserves the public repository truth and its safety boundary: not therapy, diagnosis, fatwa, or a replacement for trusted people or professionals.

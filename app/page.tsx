@@ -25,7 +25,7 @@ export default function HomePage() {
         <Hero />
         <section className="section shell selected-work" id="work" aria-labelledby="selected-work-title">
           <div className="section-intro section-intro-wide">
-            <SectionLabel>SELECTED WORK</SectionLabel>
+            <SectionLabel>Selected work</SectionLabel>
             <Reveal><h2 id="selected-work-title">Selected work across AI, data, and applied machine learning.</h2><p>Each project is presented with its constraints, decisions, and public evidence.</p></Reveal>
           </div>
           <div className="project-list" role="list">

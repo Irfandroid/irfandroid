@@ -13,7 +13,7 @@ const ogImage = { url: "/images/og/home.png", width: 1200, height: 630, alt: `${
 export const metadata: Metadata = {
   metadataBase,
   title: {
-    default: `${site.name} — AI Engineer | Machine Learning & Applied AI`,
+    default: `${site.name} - AI Engineer | Machine Learning & Applied AI`,
     template: `%s | ${site.shortName}`,
   },
   description: site.description,

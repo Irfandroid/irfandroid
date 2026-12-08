@@ -18,7 +18,7 @@ export function Hero() {
           </div>
         </Reveal>
       </div>
-      <Reveal className="hero-visual" delay={0.1} direction="right">
+      <Reveal className="hero-visual">
         <div className="hero-workspace">
           <Image src="/images/profile/irfan-profile.webp" alt="Portrait of Muhamad Irfan Afriyansyah" fill preload sizes="(max-width: 900px) 100vw, 520px" />
         </div>

@@ -62,7 +62,7 @@ Use one accent only. Never add neon, purple, gradients, clay shadows, pure black
 
 ## Interaction and motion
 
-- IntersectionObserver reveal uses opacity with small directional translations; visible content remains available without JavaScript or motion preferences.
+- Content is visible on first paint; no scroll-triggered reveal hides content. Motion is limited to hover, focus, press, and header state feedback.
 - UI transitions stay under 300ms and animate transform, opacity, color, or underline only.
 - Header state uses an IntersectionObserver sentinel rather than a scroll event listener.
 - Respect `prefers-reduced-motion`: remove movement while retaining readable content, color, and focus feedback.
@@ -88,4 +88,4 @@ Use one accent only. Never add neon, purple, gradients, clay shadows, pure black
 
 ## Implementation boundary
 
-Next.js App Router with static export; server components by default. Stable content lives in `data/` and `content/projects/`. Interaction is isolated to the header and reveal wrapper. Public repositories, supplied profile photo, and existing MDX evidence remain the source of truth.
+Next.js App Router with static export; server components by default. Stable content lives in `data/` and `content/projects/`. Interaction is isolated to the header. Public repositories, supplied profile photo, and existing MDX evidence remain the source of truth.

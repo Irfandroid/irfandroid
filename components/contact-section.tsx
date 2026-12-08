@@ -6,7 +6,7 @@ import { SectionLabel } from "./section-label";
 export function ContactSection() {
   return (
     <section className="section shell contact-section" id="contact" aria-labelledby="contact-title">
-      <div className="section-intro"><SectionLabel>CONTACT</SectionLabel></div>
+      <div className="section-intro"><SectionLabel>Contact</SectionLabel></div>
       <Reveal className="contact-copy">
         <div className="contact-head">
           <p className="contact-status"><span aria-hidden="true" /> Available for AI engineering roles</p>
