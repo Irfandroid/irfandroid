@@ -16,7 +16,7 @@ export function ProjectRow({ project, index }: { project: ProjectFrontmatter; in
         <p className="project-role">{project.role.join(" / ")}</p>
         <p className="project-tech">{project.technologies.join(" · ")}</p>
         <div className="project-links">
-          <Link className="arrow-link" href={`/work/${project.slug}`}>Read case study <ArrowUpRight size={16} /></Link>
+          <Link className="arrow-link" href={`/work/${project.slug}`} prefetch={false}>Read case study <ArrowUpRight size={16} /></Link>
           <a className="text-link" href={project.repository} target="_blank" rel="noreferrer"><Github size={15} /> GitHub</a>
           {project.demo && <a className="text-link" href={project.demo} target="_blank" rel="noreferrer"><ArrowUpRight size={15} /> Live demo</a>}
         </div>
