@@ -30,12 +30,12 @@ contact = ParagraphStyle(
 )
 section = ParagraphStyle(
     "Section", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=9.4,
-    leading=11, textColor=colors.HexColor("#111111"), spaceBefore=8, spaceAfter=2,
+    leading=11, textColor=colors.HexColor("#111111"), spaceBefore=6, spaceAfter=2,
     uppercase=True,
 )
 body = ParagraphStyle(
     "Body", parent=styles["BodyText"], fontName="Helvetica", fontSize=8.8,
-    leading=11.4, textColor=colors.HexColor("#222222"), spaceAfter=2,
+    leading=11.0, textColor=colors.HexColor("#222222"), spaceAfter=2,
 )
 role = ParagraphStyle(
     "Role", parent=body, fontName="Helvetica-Bold", fontSize=9.2,
@@ -85,6 +85,11 @@ story = [
         p("- 52 Pytest test functions cover safety, retrieval, citations, response quality, API behavior, providers, and frontend history. FastAPI endpoints include a documented SSE mode.", bullet),
     ]),
     KeepTogether([
+        p("SongketGAN - StyleGAN2-ADA for Songket Motifs | 2024", role),
+        p("Thesis author | PyTorch, StyleGAN2-ADA, Flask | github.com/Irfandroid/songketgan", meta),
+        p("- Fine-tuned StyleGAN2-ADA on 7,519 images; audited 5,954 unique files, fixed latent sampling; FID 38.50 / IS 4.32.", bullet),
+    ]),
+    KeepTogether([
         p("Credit Risk Scorecard | 2026", role),
         p("Project owner | Python, scikit-learn, Streamlit, Pandas, probability calibration | github.com/Irfandroid/credit-risk-portfolio", meta),
         p("- Built a calibrated probability-of-default scorecard with an 80% approval policy, additive reason codes, and a fairness screen; test AUC 0.8819 and KS 0.6263.", bullet),
@@ -108,7 +113,7 @@ story = [
     p("January 2019 - May 2024 | GPA: 3.51", meta),
     Paragraph("Certifications", section),
     p(
-        "AI for Gen Y / Magang Studi Independen Bersertifikat - Orbit Future Academy; AWS re/Start Batch 10 - Orbit Future Academy; Alibaba Cloud Platform for AI (PAI); Model Studio Fundamentals; The Large World of Language Models; Machine Learning Developer - Digital Talent Scholarship; Data Analysis Using Python - IBM; Data Visualization Using Python - IBM.",
+        "AWS re/Start Batch 10 - Orbit Future Academy; Alibaba Cloud Platform for AI (PAI); Machine Learning Developer - Digital Talent Scholarship; IBM Data Analysis with Python.",
         small,
     ),
 ]
@@ -116,7 +121,7 @@ story = [
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 doc = SimpleDocTemplate(
     str(OUTPUT), pagesize=A4, rightMargin=0.62 * inch, leftMargin=0.62 * inch,
-    topMargin=0.5 * inch, bottomMargin=0.5 * inch,
+    topMargin=0.42 * inch, bottomMargin=0.42 * inch,
     title="Muhamad Irfan Afriyansyah - AI Engineer - CV",
     author="Muhamad Irfan Afriyansyah",
     subject="ATS-friendly CV for AI Engineer, LLM Engineer, and GenAI Engineer roles",
