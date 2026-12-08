@@ -1,32 +1,42 @@
 export const experience = [
   {
     period: "Jun 2026 - present",
-    role: "Machine Learning Internship",
+    kind: "Work",
+    role: "Machine Learning Intern",
     organization: "FlyRank AI",
+    location: "Remote",
     source: "LinkedIn profile",
   },
   {
     period: "Jun 2025 - present",
+    kind: "Work",
     role: "Data Annotator",
     organization: "Thoth AI",
+    location: "Jakarta, Indonesia",
     source: "LinkedIn profile",
   },
   {
     period: "Oct 2024 - Dec 2024",
+    kind: "Training",
     role: "Student / AWS re/Start Batch 10",
     organization: "Orbit Future Academy",
+    location: "",
     source: "LinkedIn profile",
   },
   {
     period: "Oct 2022 - Apr 2023",
+    kind: "Work",
     role: "Robotics Trainer",
     organization: "PT. Racer Robotics Indonesia",
+    location: "South Tangerang, Indonesia",
     source: "LinkedIn profile",
   },
   {
     period: "Aug 2021 - Feb 2022",
+    kind: "Training",
     role: "Student / AI for Gen Y Batch 1",
     organization: "Orbit Future Academy",
+    location: "",
     source: "LinkedIn profile",
   },
 ] as const;

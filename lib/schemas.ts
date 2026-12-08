@@ -7,6 +7,7 @@ export const projectSchema = z.object({
   year: z.string().min(4),
   featured: z.boolean().default(false),
   summary: z.string().min(1),
+  evidence: z.array(z.string().min(1)).min(1).max(3),
   role: z.array(z.string().min(1)).min(1),
   repository: z.string().url(),
   demo: z.string().url().optional(),

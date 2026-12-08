@@ -5,6 +5,10 @@ status: "PROTOTYPE"
 year: "2026"
 featured: false
 summary: "An AI-assisted credit decisioning service where a trained risk model proposes, deterministic policy guardrails can override, and every outcome is written to an append-only audit log."
+evidence:
+  - "Holdout AUC 0.6817 and accuracy 0.655 on a 200-row split"
+  - "Postgres policy guardrails with an append-only audit log"
+  - "9 Python unit tests, a SQL smoke test, and a live integration test"
 role:
   - "Project owner"
   - "Model, policy engine, and frontend"

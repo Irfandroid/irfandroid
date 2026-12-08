@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760">
+  <rect width="1200" height="760" fill="#FFFFFF"/>
+  <g stroke="#E4E4E7" opacity=".85">
+    <path d="M0 110h1200M0 220h1200M0 330h1200M0 440h1200M0 550h1200M0 660h1200"/>
+    <path d="M120 0v760M240 0v760M360 0v760M480 0v760M600 0v760M720 0v760M840 0v760M960 0v760M1080 0v760"/>
+  </g>
+  <text x="94" y="118" fill="#18181B" font-family="monospace" font-size="26" letter-spacing="6">CREDIT RISK / CASE STUDY</text>
+  <text x="94" y="160" fill="#B45B3C" font-family="monospace" font-size="16">CALIBRATED PD BEFORE POLICY</text>
+
+  <g fill="#FFFFFF" stroke="#18181B" stroke-width="2">
+    <rect x="100" y="250" width="190" height="92"/>
+    <rect x="370" y="250" width="190" height="92"/>
+    <rect x="640" y="250" width="190" height="92"/>
+    <rect x="910" y="250" width="190" height="92"/>
+  </g>
+  <g fill="#18181B" font-family="monospace" font-size="17">
+    <text x="130" y="302">APPLICATION</text>
+    <text x="392" y="302">FEATURES</text>
+    <text x="668" y="302">PD / GRADE</text>
+    <text x="930" y="302">POLICY</text>
+  </g>
+  <g fill="none" stroke="#71717A" stroke-width="4">
+    <path d="M290 296h80m190 0h80m190 0h80"/>
+    <path d="m350 286 18 10-18 10m270-10 18 10-18 10m270-10 18 10-18 10"/>
+  </g>
+
+  <text x="100" y="424" fill="#71717A" font-family="monospace" font-size="14" letter-spacing="2">RISK GRADES / DEFAULT RATE</text>
+  <g fill="#B45B3C">
+    <rect x="100" y="612" width="44" height="8"/>
+    <rect x="170" y="606" width="44" height="14"/>
+    <rect x="240" y="598" width="44" height="22"/>
+    <rect x="310" y="570" width="44" height="50"/>
+    <rect x="380" y="488" width="44" height="132"/>
+  </g>
+  <g fill="#18181B" font-family="monospace" font-size="13">
+    <text x="106" y="602">2.1%</text>
+    <text x="177" y="594">5.2%</text>
+    <text x="248" y="586">9.0%</text>
+    <text x="313" y="558">21.5%</text>
+    <text x="381" y="476">71.9%</text>
+  </g>
+  <g fill="#71717A" font-family="monospace" font-size="15">
+    <text x="111" y="648">A</text>
+    <text x="181" y="648">B</text>
+    <text x="251" y="648">C</text>
+    <text x="321" y="648">D</text>
+    <text x="391" y="648">E</text>
+  </g>
+
+  <circle cx="790" cy="540" r="96" fill="#B45B3C"/>
+  <text x="790" y="524" fill="#FFFFFF" font-family="monospace" font-size="14" text-anchor="middle" letter-spacing="2">TEST AUC</text>
+  <text x="790" y="566" fill="#FFFFFF" font-family="Geist,Arial,sans-serif" font-size="40" text-anchor="middle">0.8819</text>
+  <text x="790" y="594" fill="#FFFFFF" font-family="monospace" font-size="12" text-anchor="middle">logistic champion</text>
+
+  <g fill="#71717A" font-family="monospace" font-size="14">
+    <text x="925" y="496">80% CAPACITY</text>
+    <text x="925" y="524" fill="#18181B">81.0% APPROVED</text>
+    <text x="925" y="552" fill="#18181B">9.8% BAD RATE</text>
+    <text x="925" y="580">BASE 21.9%</text>
+  </g>
+
+  <text x="94" y="698" fill="#71717A" font-family="monospace" font-size="13">editorial diagram / project context</text>
+</svg>

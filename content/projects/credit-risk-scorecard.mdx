@@ -1,0 +1,110 @@
+﻿---
+title: "Credit Risk Scorecard"
+slug: "credit-risk-scorecard"
+status: "PROTOTYPE"
+year: "2026"
+featured: false
+summary: "A calibrated credit-risk scorecard: probability of default, an 80% approval policy, explainable reason codes, and a fairness screen, shipped as a Streamlit scoring app."
+evidence:
+  - "32,411 cleaned applications; test AUC 0.8819 and KS 0.6263"
+  - "80% approval policy: 81.0% approved, 9.8% bad rate against 21.9% base"
+  - "Committed JSON scorer, notebook, model card, and repository tests"
+role:
+  - "Project owner / public repository"
+repository: "https://github.com/Irfandroid/credit-risk-portfolio"
+technologies:
+  - "Python"
+  - "scikit-learn"
+  - "Streamlit"
+  - "Pandas"
+  - "Probability calibration"
+cover: "/images/projects/credit-risk-scorecard/cover.svg"
+order: 3
+---
+
+## Context
+
+Credit risk is where a model has to answer a decision, not only a ranking question. A high AUC does not say who should be approved, how confident the probability is, or why one applicant was declined.
+
+This project starts from the public Kaggle Credit Risk Dataset: 32,411 loan applications after cleaning, with a 21.9% default rate. The goal is a path from data to a calibrated probability of default (PD), a risk grade, an approval policy, and a reason code a person can read.
+
+## The problem
+
+The interesting question is not whether a model can separate good loans from bad ones. It is whether the separation can be turned into a defensible decision:
+
+- Is the predicted probability calibrated, or only well ranked?
+- Where does the approval threshold come from?
+- Can one applicant's decision be explained without a black box?
+- Does the model hold up in a fairness screen?
+
+## Approach
+
+- Split first, then fit imputation, scaling, and encoding inside cross-validation, so the test set stays untouched until final evaluation.
+- Use credit-specific features: lender grade, loan-to-income burden, log loan amount, log income, employment stability, credit history, prior default, home ownership, and loan intent.
+- Report calibration (Brier score, log loss, reliability curve) next to discrimination (AUC, KS).
+- Set the threshold from a validation-data PD quantile under an 80% approval-capacity target, not from the test set.
+- Explain the decision with global odds ratios and additive per-applicant reason codes.
+
+<ArchitectureFlow steps={["Application input", "Feature contract", "Leakage-safe pipeline", "Calibrated PD", "Risk grade", "Policy threshold", "Reason codes", "Decision"]} />
+
+## Results
+
+The champion is deliberately a logistic regression, not the highest-AUC model:
+
+- Test ROC AUC 0.8819 (95% CI 0.8717â€“0.8934), KS 0.6263, Brier 0.0984, log loss 0.3280.
+- Calibrated histogram gradient boosting challenger: AUC 0.9419, KS 0.7287, Brier 0.0575.
+- The 80% capacity policy approves 81.0% of applicants at a 9.8% bad rate, against a 21.9% base rate.
+- That policy avoids 1,391 defaults per 10,000 applicants, roughly 64% of all defaults.
+- Risk grades A to E show default rates of 2.1%, 5.2%, 9.0%, 21.5%, and 71.9%, with a rank correlation of 1.00.
+- Illustrative cost per applicant is 0.449, against 1.094 for approve-all and 0.781 for reject-all.
+
+## Technical decisions
+
+<TechnicalDecision
+  problem="The challenger scores better but a boosted tree gives no additive individual reason codes."
+  decision="Ship the logistic model as champion and report the challenger as a documented alternative."
+  reason="A declined applicant needs an explanation that adds up, not only a stronger ranking."
+  tradeoff="The champion gives up about 0.060 test AUC and accepts lower discrimination for auditability."
+/>
+
+<TechnicalDecision
+  problem="Choosing the approval threshold on test data would leak the evaluation set into the policy."
+  decision="Derive the threshold from the validation PD quantile at 80% approval capacity."
+  reason="The policy should be fixed before the test set is scored, so the reported numbers remain honest."
+  tradeoff="The capacity target is a scenario, not an estimated business parameter, and the economics stay illustrative."
+/>
+
+<TechnicalDecision
+  problem="Pickled scikit-learn pipelines break when the host library version differs."
+  decision="Export imputer medians, scaler statistics, one-hot categories, and logistic coefficients to a JSON scorer."
+  reason="The Streamlit demo stays portable and the notebook checks the JSON scorer against the fitted pipeline within 1e-6."
+  tradeoff="The export has to be maintained alongside the model and cannot carry arbitrary model types."
+/>
+
+## Fairness
+
+Age is excluded from the model but audited by age band. The approval disparate impact by age band is 0.961, with no four-fifths flag. The dataset has no gender or race field. The 55+ band contains only 28 test applicants, so that part of the audit is noisy and should be read as a screen, not a conclusion.
+
+## Artifact
+
+The scoring demo is deployed to Streamlit Community Cloud and the entry point is `app.py`. It takes one application, shows PD, score, grade, and decision, and explains the top drivers. The app loads the committed JSON scorer, so it does not need the dataset at runtime. Repository tests cover the feature contract, score monotonicity, grade assignment, invalid input, artifact loading, and reason-code arithmetic.
+
+![Credit Risk Scorecard Streamlit app showing a single application, its probability of default, score, risk grade, policy decision, and additive reason codes](/images/projects/credit-risk-scorecard/app-preview.png)
+
+*The Streamlit scoring app: one application in, calibrated PD, score, grade, policy decision, and additive reason codes out.*
+
+Anonymous access is not guaranteed: the deployed URL currently redirects to a Streamlit sign-in page, so the repository and notebook are the reliable public evidence until the app is made viewer-public.
+
+## Limitations
+
+- The Kaggle data is a public benchmark that simulates credit-bureau data, not a lender portfolio.
+- `loan_status` is a loan-level outcome, not a monthly PD with a known horizon.
+- There is no reject inference: only approved loans are observed.
+- Interest rate is excluded because it is post-risk pricing and missing for 9.6% of rows.
+- The 5:1 cost ratio and 80% capacity target are scenarios, not estimated business parameters.
+- The score is a monotonic PD transform, not a fully binned points scorecard.
+- This is a decision-support demonstration, not a production credit engine.
+
+## Reflection
+
+The useful part of this project is the seam between statistics and policy. A model becomes a decision only when calibration, a fixed threshold, an explanation, and a fairness check are all visible. Keeping the simpler champion made that seam easier to defend, even with a better score available.

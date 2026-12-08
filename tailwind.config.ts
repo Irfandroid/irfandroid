@@ -6,12 +6,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#FAFAFA",
-        surface: "#FFFFFF",
-        ink: "#18181B",
-        muted: "#71717A",
-        line: "#E4E4E7",
+        paper: "#F7F6F2",
+        surface: "#FFFDF8",
+        ink: "#171917",
+        muted: "#626963",
+        line: "#D3D7D0",
         clay: "#B45B3C",
+        "clay-text": "#9D4B2F",
       },
       fontFamily: {
         sans: ["var(--body)", "Arial", "sans-serif"],
@@ -19,7 +20,7 @@ const config: Config = {
         mono: ["var(--mono)", "ui-monospace", "monospace"],
       },
       maxWidth: {
-        shell: "1360px",
+        shell: "1400px",
       },
       letterSpacing: {
         editorial: "-0.04em",

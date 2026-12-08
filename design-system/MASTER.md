@@ -20,7 +20,8 @@ An editorial technical portfolio with real portrait-led hero composition, hard r
 | Charcoal Ink | `#171917` | headings, primary copy, contact block |
 | Muted Moss | `#626963` | descriptions and metadata |
 | Warm Border | `#D3D7D0` | structural dividers |
-| Burnt Clay | `#B45B3C` | the single accent: links, CTA, focus, pattern |
+| Burnt Clay | `#B45B3C` | the single accent: large emphasis, CTA, rules, pattern |
+| Burnt Clay Text | `#9D4B2F` | accessible text step for small labels, metadata, and inline links |
 
 Pixel-derived shades are allowed only inside illustrations: Burnt Clay highlight `#C97859`, base `#B45B3C`, and shadow `#88422D`.
 
@@ -39,7 +40,7 @@ Use one accent only. Never add neon, purple, gradients, clay shadows, pure black
 
 - Use an asymmetric grid inside a centered shell capped at 1400px.
 - The hero is a publication spread: specific role direction and value proposition on the left; the supplied real portrait and concise facts on the right.
-- Selected work is the lead evidence story across multiple projects. Qalbu has the deepest technical case study, while the homepage uses evidence-rich rows rather than equal cards.
+- Selected work is the lead evidence story across multiple projects. DecisionDesk and Qalbu carry the deepest technical case studies, while the homepage uses evidence-rich rows rather than equal cards.
 - Use a 4px spacing base, extended by the documented golden-ratio rhythm for section spacing.
 - Below 768px, collapse to one column, keep narrative order, and preserve readable measures. No horizontal overflow.
 - Every visual owns a clear spatial zone; avoid decorative overlaps and absolute-positioned content stacks.
@@ -52,10 +53,12 @@ Use one accent only. Never add neon, purple, gradients, clay shadows, pure black
 - **Secondary links:** quiet text or rule treatment, with a visible underline or arrow label.
 - **Frames:** 1px rules for editorial structure; square or lightly rounded image frames only when they group a real artifact.
 - **Project evidence:** prefer real portrait, authored SVG diagrams, repository-backed proof strips, MDX case studies, limitations, and next steps.
+- **Selected work:** evidence-rich editorial rows with a public-proof block and direct case-study and repository links. No carousel that hides projects from the scan path.
+- **Skills:** static grouped reference lists. No tabs, progress bars, skill clouds, or faux assistant interface.
 - **Hero artifact:** use the supplied portrait and clear role facts; project diagrams belong to project sections.
 - **CV control:** one public PDF download; the owner edits the source file and redeploys it.
-- **Navigation:** stable recruiter-scan links for Work, Experience, About, and Contact, plus a keyboard-usable mobile menu.
-- **Contact conversion:** email remains primary; WhatsApp is a direct secondary route using the owner-supplied number.
+- **Navigation:** stable recruiter-scan links for Work, Experience, About, Skills, and Contact, plus a keyboard-usable mobile menu.
+- **Contact conversion:** one full-width dark closing block. Email is the light primary action; WhatsApp and CV are secondary routes.
 
 ## Interaction and motion
 

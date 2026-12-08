@@ -32,9 +32,3 @@ export function getProjectSource(slug: string): ProjectSource {
 export function getAllProjects() {
   return getProjectSlugs().map(getProjectSource).sort((a, b) => a.frontmatter.order - b.frontmatter.order);
 }
-
-export function getFeaturedProject() {
-  const project = getAllProjects().find((item) => item.frontmatter.featured);
-  if (!project) throw new Error("No featured project configured");
-  return project;
-}

@@ -20,11 +20,17 @@ export default function HomePage() {
   return (
     <>
       <SiteHeader />
-      <main id="hero">
+      <main id="main-content" tabIndex={-1}>
+        <span id="hero" aria-hidden="true" />
         <Hero />
-        <section className="section shell selected-work" aria-labelledby="selected-work-title">
-          <div className="section-intro"><Reveal><SectionLabel>SELECTED WORK</SectionLabel><h2 id="selected-work-title">Projects across AI, data, and applied machine learning.</h2><p>Read the work as a trail of decisions, constraints, and learning across different technical problems.</p></Reveal></div>
-          <div className="project-list">{selectedProjects.map((project, index) => <ProjectRow key={project.slug} project={project} index={index} />)}</div>
+        <section className="section shell selected-work" id="work" aria-labelledby="selected-work-title">
+          <div className="section-intro section-intro-wide">
+            <SectionLabel>SELECTED WORK</SectionLabel>
+            <Reveal><h2 id="selected-work-title">Selected work across AI, data, and applied machine learning.</h2><p>Each project is presented with its constraints, decisions, and public evidence.</p></Reveal>
+          </div>
+          <div className="project-list" role="list">
+            {selectedProjects.map((project, index) => <ProjectRow key={project.slug} project={project} index={index} />)}
+          </div>
         </section>
         <CurrentFocus />
         <ExperienceSection />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type AriaRole, type CSSProperties, type ReactNode } from "react";
 
 type RevealDirection = "up" | "left" | "right";
 
@@ -9,11 +9,13 @@ export function Reveal({
   className = "",
   delay = 0,
   direction = "up",
+  role,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   direction?: RevealDirection;
+  role?: AriaRole;
 }) {
   const elementRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"initial" | "pending" | "visible">("initial");
@@ -51,6 +53,7 @@ export function Reveal({
     <div
       ref={elementRef}
       className={`reveal reveal-${direction} ${stateClass} ${className}`}
+      role={role}
       style={{ "--reveal-delay": `${delay}s` } as CSSProperties}
     >
       {children}

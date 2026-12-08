@@ -39,12 +39,12 @@ export function SiteHeader() {
       <span ref={sentinelRef} className="header-sentinel" aria-hidden="true" />
       <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
       <div className="shell header-inner">
-        <Link href="/" className="wordmark" aria-label="Return to homepage">
-          <span className="wordmark-mark">ia</span>
+        <Link href="/" className="wordmark">
+          <span className="wordmark-mark" aria-hidden="true">ia</span>
           <span>{site.shortName}</span>
         </Link>
 
-        <nav className={`desktop-nav ${open ? "is-open" : ""}`} aria-label="Primary navigation">
+        <nav className={`desktop-nav ${open ? "is-open" : ""}`} id="primary-navigation" aria-label="Primary navigation">
           {site.navigation.map((item) => (
             <Link key={item.href} href={isCaseStudy ? `/${item.href}` : item.href} onClick={() => setOpen(false)}>{item.label}</Link>
           ))}
@@ -60,7 +60,7 @@ export function SiteHeader() {
           <a className="icon-link" href={site.links.email} aria-label="Email">
             <Mail size={17} strokeWidth={1.7} />
           </a>
-          <button ref={menuButtonRef} className="menu-toggle" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"}>
+          <button ref={menuButtonRef} className="menu-toggle" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="primary-navigation" aria-label={open ? "Close menu" : "Open menu"}>
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
