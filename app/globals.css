@@ -327,7 +327,7 @@ h1 em { color: var(--accent); font-family: var(--editorial), Georgia, serif; fon
   .contact-socials { align-items: flex-start; flex-direction: column; gap: 8px; margin-top: 8px; }
   .site-footer { align-items: flex-start; flex-direction: column; gap: 18px; }
   .case-study { padding-top: 108px; }
-  .case-header h1 { font-size: 3.6rem; }
+  .case-header h1 { font-size: 3.2rem; overflow-wrap: break-word; }
   .case-meta { display: block; }
   .case-meta > div { margin-bottom: 21px; }
   .case-cover { min-height: 240px; }

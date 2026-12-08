@@ -1,0 +1,100 @@
+---
+title: "SongketGAN"
+slug: "songketgan"
+status: "ARCHIVED"
+year: "2024"
+featured: false
+summary: "A StyleGAN2-ADA study that learns songket motifs from a scraped 7,519-image dataset, rebuilt with a sampling fix, a dataset audit, and explicit evaluation limits."
+evidence:
+  - "7,519 images audited; 5,954 unique after SHA-256 hashing"
+  - "FID 38.50 and IS 4.32 ± 0.07 at checkpoint 001818"
+  - "Sampling mismatch fixed; deterministic CLI and Flask inference"
+role:
+  - "Thesis author"
+  - "Dataset, training, evaluation, web app"
+repository: "https://github.com/Irfandroid/songketgan"
+technologies:
+  - "Python"
+  - "PyTorch"
+  - "StyleGAN2-ADA"
+  - "Flask"
+  - "NumPy"
+cover: "/images/projects/songketgan/cover.jpg"
+order: 7
+---
+
+## Context
+
+Songket is a woven ceremonial textile from Indonesia, recognisable by its geometric motifs and gold or silver thread. The weaving process is slow, the motifs are inherited, and the craft depends on a small number of skilled makers.
+
+The 2024 thesis asked a narrow question: can a generative model learn the visual character of songket from a dataset collected through web crawling? The answer was a qualified yes. The model produced motifs that read as songket-adjacent, and the checkpoint reported FID 38.50 and IS 4.32.
+
+When I rebuilt the project for this portfolio, I did not want to repeat the thesis claims. I wanted to know which parts survive inspection.
+
+## Technical question
+
+Can StyleGAN2-ADA learn songket-like motifs from a small, noisy, scraped dataset, and what evidence actually supports that result?
+
+<ArchitectureFlow steps={["Scrape 7,519 images", "Resize to 256", "Fine-tune StyleGAN2-ADA", "Sample 50k images", "FID / IS", "CLI and Flask"]} />
+
+## Dataset audit
+
+The available snapshot contains 7,519 images at 256×256. The thesis reports 7,522, a difference of three. SHA-256 hashing found 5,954 unique files and 1,565 exact duplicates.
+
+A visual pass found a mix of woven fabric photographs, flat vector patterns, stock graphics, and watermarks. The model learned from all of it.
+
+![Four dataset samples above and four generated samples below, showing the visual gap between scraped source material and model output](/images/projects/songketgan/real-vs-generated.jpg)
+
+This matters because the output style follows the data. Many generated samples look like flat pattern sheets, not cloth. That is a dataset property before it is a model property.
+
+## The sampling bug
+
+The thesis web app sampled the latent vector with `np.random.default_rng(seed).random(...)`, which returns values between 0 and 1. StyleGAN2 is trained with `z ~ N(0, 1)`. The model still produced images, but the distribution was wrong.
+
+For seed 42, the uniform sample produced a flat motif sheet. The normal sample produced a texture closer to woven fabric. The seed is the same; only the sampling distribution changed.
+
+![Two generated images from seed 42, comparing uniform latent sampling with normal latent sampling](/images/projects/songketgan/sampling-audit.jpg)
+
+<TechnicalDecision
+  problem="The thesis app sampled z from a uniform distribution while the generator was trained with a standard normal distribution."
+  decision="Replace the sampler with torch.randn using a per-seed generator, then make truncation 0.7 the default."
+  reason="Inference should use the same latent distribution as training. The seed stays deterministic, so the change is reproducible."
+  tradeoff="Existing seed numbers no longer produce the same images. The portfolio labels every sample with its seed and truncation value."
+/>
+
+## Results
+
+| Metric | Value | Reading |
+|---|---|---|
+| FID 50k | 38.50 | Lower is better. Workable for 256px, but there is no baseline before fine-tuning. |
+| IS 50k | 4.32 ± 0.07 | Higher is better. Above 4 is reasonable, above 5 is the thesis ideal. IS is weak for textile texture. |
+
+The metrics were reported on checkpoint 001818 in the thesis. I did not re-run the 50k evaluation in this rebuild; the CPU environment would take days. The inference path and the dataset audit were re-run.
+
+![A six-image grid of generated songket motifs, each labelled with its seed and truncation value](/images/projects/songketgan/seed-grid.jpg)
+
+![Five generated images from seed 42 across truncation values from 0.30 to 1.00](/images/projects/songketgan/truncation-strip.jpg)
+
+## What the metrics do not prove
+
+<FailureStudy items={[{ problem: "The generated images are indistinguishable from real songket", cause: "FID compares distributions, not individual images, and no human study was run.", experiment: "Run a blind rating with weavers and textile designers, then report agreement and failure cases." }, { problem: "Fine-tuning improved the model", cause: "There is no FID baseline for the pretrained checkpoint on the same dataset.", experiment: "Measure FID and IS before and after fine-tuning with identical preprocessing and sample counts." }, { problem: "The model learned songket rather than scraped artifacts", cause: "The dataset includes flat vector patterns, stock graphics, and watermarks.", experiment: "Curate and deduplicate the dataset, retrain, and compare output style against this checkpoint." }]} />
+
+## Constraints
+
+- Resolution is 256×256. The model cannot reproduce thread-level detail.
+- CPU inference takes about 4.3 minutes per image on an i5-7300U.
+- The checkpoint is 295 MB and is not committed to the repository.
+- The StyleGAN2-ADA code carries NVIDIA's non-commercial research license.
+- The dataset is not redistributed because the image licenses are unclear.
+
+## Implementation notes
+
+The rebuild adds `infer.py`, a deterministic CLI that samples `z ~ N(0, 1)` and writes PNGs. The Flask app uses the same helper, validates 1 to 8 seeds, caps truncation at 1.5, and secures download paths. `test_infer.py` checks that the same seed returns the same tensor.
+
+## Current limitations and next steps
+
+The honest next step is not a bigger model. It is a cleaner dataset, a baseline, and a human evaluation. After that: 512px training on a GPU, a curated motif taxonomy, and a small blind study with craftspeople to test whether the outputs are useful as references rather than merely plausible.
+
+## Reflection
+
+This project taught me that a generative model can look convincing while the evaluation is thin. The rebuild did not make the model better. It made the claims smaller and the evidence easier to inspect, which is the part I would now defend in an interview.
