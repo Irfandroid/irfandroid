@@ -7,7 +7,7 @@ import { Reveal } from "./reveal";
 export function ProjectRow({ project, index }: { project: ProjectFrontmatter; index: number }) {
   return (
     <Reveal className={`project-row ${index % 2 ? "project-row-reverse" : ""}`} role="listitem">
-      <div className="project-thumb"><Image src={project.cover} alt={`Editorial cover diagram for ${project.title}`} fill sizes="(max-width: 700px) 100vw, 55vw" /></div>
+      <div className="project-thumb"><Image src={project.cover} alt={`Cover image for ${project.title}`} fill sizes="(max-width: 700px) 100vw, 55vw" /></div>
       <div className="project-row-copy">
         <div className="meta-line"><span>{project.status}</span><span>{project.year}</span></div>
         <h3>{project.title}</h3>
