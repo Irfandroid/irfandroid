@@ -109,8 +109,8 @@ story = [
         p("October 2022 - April 2023 | South Tangerang, Indonesia", meta),
     ]),
     Paragraph("Education", section),
-    p("Bachelor's degree in Computer Programming | Universitas Pamulang", role),
-    p("January 2019 - May 2024 | GPA: 3.51", meta),
+    p("Bachelor of Computer Science (S.Kom), Informatics Engineering | Universitas Pamulang", role),
+    p("January 2019 - May 2024 | GPA: 3.53", meta),
     Paragraph("Certifications", section),
     p(
         "AWS re/Start Batch 10 - Orbit Future Academy; Alibaba Cloud Platform for AI (PAI); Machine Learning Developer - Digital Talent Scholarship; IBM Data Analysis with Python.",
