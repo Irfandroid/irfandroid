@@ -74,7 +74,7 @@ n8n does not get a special path. If a workflow calls the service, the schema, ci
 | --- | --- | --- |
 | Evaluation suite | `evals/*.jsonl` | 33 cases: 22 routing, 3 reports, 8 SOP answers |
 | Harness self-test | `--provider fixture` | 100% pass; validates checks, not model quality |
-| Live router v2 → v3 | `reports/` | 21/22 v2 outputs copied the enum string; see the fix in v3 |
+| Live router v2 → v3 | `evals/results/` | 21/22 v2 outputs copied the enum string; see the fix in v3 |
 | Automated tests | `pytest` | 32 passed |
 | Model-altered total | `test_sales_numbers_cannot_be_changed_by_the_model` | Deterministic report replaces the model output |
 | Invented citation | `test_invalid_citation_is_rejected` | Escalation, no answer displayed |
@@ -87,5 +87,5 @@ The evaluation checks are intentionally mechanical: JSON Schema, intent equality
 - The fixture suite is a harness test. Live numbers depend on the model and are only as good as the 33 authored cases.
 - The HTTP service uses a deterministic keyword router. The evaluated `intent-router` prompt is not yet wired into the service; that is the next slice.
 - SQLite is single-process, with no authentication or tenant isolation. Production needs Postgres, per-outlet authorization, rate limits, and a retention policy.
-- The n8n workflows have been imported and executed locally against a test sheet, not operated against a production Google Workspace tenant.
+- The n8n workflows are authored as JSON and have not been run against a live n8n instance or a production Google Workspace tenant.
 - The local model is a baseline, not a deployment recommendation. Measure on the provider and prompts you will actually run.
