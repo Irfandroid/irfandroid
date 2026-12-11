@@ -72,14 +72,12 @@ n8n does not get a special path. If a workflow calls the service, the schema, ci
 
 Each gate has a public artifact. The numbers below come from the committed suite:
 
-| Gate | Artifact | Result |
-| --- | --- | --- |
-| Evaluation suite | `evals/*.jsonl` | 33 cases: 22 routing, 3 reports, 8 SOP answers |
-| Harness self-test | `--provider fixture` | 100% pass; validates checks, not model quality |
-| Live router v2 → v3 | `evals/results/` | 21/22 v2 outputs copied the enum string; see the fix in v3 |
-| Automated tests | `pytest` | 32 passed |
-| Model-altered total | `test_sales_numbers_cannot_be_changed_by_the_model` | Deterministic report replaces the model output |
-| Invented citation | `test_invalid_citation_is_rejected` | Escalation, no answer displayed |
+- **Evaluation suite** (`evals/*.jsonl`) — 33 cases: 22 routing, 3 reports, 8 SOP answers.
+- **Harness self-test** (`--provider fixture`) — 100% pass; validates the checks, not model quality.
+- **Live router v2 → v3** (`evals/results/`) — 21/22 v2 outputs copied the enum string; see the fix in v3.
+- **Automated tests** (`pytest`) — 32 passed.
+- **Model-altered total** (`test_sales_numbers_cannot_be_changed_by_the_model`) — deterministic report replaces the model output.
+- **Invented citation** (`test_invalid_citation_is_rejected`) — escalation, no answer displayed.
 
 The evaluation checks are intentionally mechanical: JSON Schema, intent equality, exact money fields, citation-id membership, required phrases, forbidden text, and a word limit. A fluent answer that fails one of them is a failed case.
 
