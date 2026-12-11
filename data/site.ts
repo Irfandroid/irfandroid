@@ -3,7 +3,7 @@ import { socialLinks } from "./social-links";
 export const site = {
   name: "Muhamad Irfan Afriyansyah",
   shortName: "Irfan Afriyansyah",
-  description: "Muhamad Irfan Afriyansyah is an AI Engineer in Tangerang working across retrieval, machine learning, credit-risk scoring, data annotation, and applied AI systems. Explore selected projects, technical thinking, and public repositories.",
+  description: "Muhamad Irfan Afriyansyah is an AI Engineer in Tangerang working across retrieval, voice agents, machine learning, credit-risk scoring, and applied AI systems. Explore selected projects, technical thinking, and public repositories.",
   navigation: [
     { label: "Work", href: "#work" },
     { label: "Experience", href: "#experience" },
@@ -16,12 +16,12 @@ export const site = {
     title: "AI Engineer.",
     titleLine: "Applied machine learning.",
     titleAccent: "Reliable AI systems.",
-    intro: "I build retrieval and machine-learning systems whose sources, limits, and failure paths stay inspectable.",
-    focus: "Retrieval / evaluation / applied AI",
+    intro: "I build retrieval, voice, and machine-learning systems whose sources, limits, and failure paths stay inspectable.",
+    focus: "Retrieval / voice agents / evaluation",
   },
   currentFocus: {
     title: "Current focus.",
-    body: "I am deepening my work in retrieval: finding the right context, explaining its source, and recognizing when a system does not have enough evidence.",
+    body: "I am deepening my work in retrieval and voice: finding the right context, explaining its source, and recognizing when a system does not have enough evidence to answer without a person.",
   },
   contact: {
     title: "Open to AI engineering, LLM engineering, and GenAI engineering roles.",

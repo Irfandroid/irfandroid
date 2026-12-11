@@ -1,0 +1,87 @@
+---
+title: "SIGAP"
+slug: "sigap"
+status: "PROTOTYPE"
+year: "2026"
+featured: true
+summary: "A voice-first operations agent for multi-outlet restaurants: tool calling over business data, SOP answers with citations, and a confidence gate that hands uncertain requests to a human."
+evidence:
+  - "100% intent, tool-call, and required-fact accuracy across 40 golden and 16 held-out cases"
+  - "Voice fixtures: 42.1% raw WER corrected to 3.6% before routing"
+  - "33 tests, 6 tools, PII-masked traces with latency and cost per request"
+role:
+  - "Project owner"
+  - "Backend, retrieval, evaluation"
+repository: "https://github.com/Irfandroid/sigap"
+technologies:
+  - "Python"
+  - "FastAPI"
+  - "Function calling"
+  - "RAG"
+  - "faster-whisper"
+  - "SQLite"
+  - "Docker"
+cover: "/images/projects/sigap/cover.svg"
+order: 1
+---
+
+## Context
+
+A restaurant group with several outlets runs on data that staff cannot easily query: recipe costs, ingredient stock, sales by outlet, catering price rules, and a handful of SOPs that decide what a cashier is allowed to do. The questions arrive in Indonesian, often spoken, often mid-shift.
+
+SIGAP is the working slice of that: one voice-first agent that answers from the outlet's own data, cites the SOP behind a policy answer, and creates a handoff ticket when it does not have enough evidence. It is deliberately narrow. The interesting part is not the chatbot, it is the boundary between what the system may answer alone and what it must escalate.
+
+## What it does
+
+Six tools sit behind the agent, each with a JSON schema and validated arguments:
+
+- `get_recipe_cost` computes HPP per portion from the recipe and current ingredient prices, then reports food cost and gross margin.
+- `check_stock` and `list_low_stock` read stock against reorder levels per outlet.
+- `get_sales_summary` aggregates paid orders, top item, and void count over a window.
+- `draft_quote` applies package price, volume discount tiers, 11% tax, 50% down payment, and the approval threshold.
+- `search_knowledge` retrieves SOP sections with a citation and two grounding signals.
+
+A request such as "buat penawaran catering 200 pax paket premium" becomes a tool call, and the answer is assembled from the returned fields: subtotal, discount, tax, total, DP, and whether a sales manager must approve it. The model is never asked to multiply.
+
+## Architecture
+
+```
+mic → faster-whisper → transcript cleanup → intent router → tool calls
+                                                         → SOP retrieval
+                                                         → confidence gate → handoff ticket
+                                                         → JSONL trace (masked)
+```
+
+The planner is swappable. By default it is a deterministic rules planner, which is what the evaluation runs use: reproducible and free. With `SIGAP_LLM` and a key, the model chooses the intent and tool calls through native function calling, while the same validation, execution, and answer composition stay in code. Unknown tool names are dropped before execution.
+
+Sessions are stored per staff member and outlet, so a follow-up like "kalau margin menu yang tadi?" resolves against the previous menu without repeating it.
+
+## Decisions
+
+**Cite or escalate.** Policy answers carry the SOP title. Two signals decide whether the evidence is strong enough: how much of the query the document actually covers, and how many query words appear nowhere in the corpus. A payroll question scores badly on both and becomes a ticket. A refund question scores well and is answered with the clause that governs it.
+
+**Document-level retrieval after a failed experiment.** The first version chunked SOPs into 300-character fragments. Asked whether a Rp750.000 refund could be processed by a cashier, it returned the cancellation schedule and dropped the approval rule. The SOPs are short, so retrieval now scores whole documents and the answer includes the full section. Coverage and unknown-word ratio are logged per request to make this inspectable.
+
+**Traces are part of the product.** Every request writes intent, tools, success flags, confidence, latency, token counts, per-request cost, and the text with phones, emails, and NIKs masked. The `/metrics` endpoint aggregates latency percentiles and handoff rate.
+
+**The offline planner is the baseline, not a fallback.** It makes the evaluation deterministic and keeps the demo usable without a key. Provider adapters are unit-tested against mocked HTTP responses; the live calls are not exercised here because no key is available on this machine.
+
+## Evidence
+
+Evaluation is a first-class artifact, not a claim in the README:
+
+| Set | Cases | Intent | Tools | Facts | Handoff P/R |
+| --- | --- | --- | --- | --- | --- |
+| Golden | 40 | 100% | 100% | 100% | 100% / 100% |
+| Held-out | 16 | 100% | 100% | 100% | 100% / 100% |
+
+The held-out set was written after the agent worked and was not used for tuning. Latency is 2 ms p50 and 6 ms p95 for the offline planner, which measures orchestration and SQL, not model latency.
+
+Voice is measured separately on four Indonesian recordings: raw WER 42.1%, corrected WER 3.6%, intent and task-fact accuracy 100%. The raw number is the useful one: Whisper mangles exactly the domain nouns (`checkstok`, `Riffan`, `200 peks`), so the pipeline adds hotwords plus a small alias and lexicon layer, and the fixtures run through the real speech path in CI when enabled.
+
+## Limits
+
+- The rules planner is strong inside this domain and brittle outside it. The LLM path is implemented and unit-tested but not run against a live provider here.
+- Both evaluation sets are small and authored by me. 100% means the baseline is stable and regressions are caught, not that the agent generalizes.
+- SQLite, single process, no authentication or tenant isolation. A production version needs Postgres with pgvector, row-level security, rate limits, and an audit trail with retention.
+- The voice fixtures are synthetic TTS with one speaker and no background noise. Real staff audio needs a larger test set before the WER means much.
