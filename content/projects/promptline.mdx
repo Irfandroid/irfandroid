@@ -1,0 +1,91 @@
+---
+title: "Promptline"
+slug: "promptline"
+status: "PROTOTYPE"
+year: "2026"
+featured: true
+summary: "A prompt-engineering workbench for outlet operations: versioned prompt contracts, a 33-case evaluation gate, cited SOP retrieval, and n8n workflows that call the same guarded service."
+evidence:
+  - "33 evaluation cases across routing, reporting, and SOP answers; schema, citation, exact-money, and refusal checks run before release"
+  - "32 pytest tests; the service rejects model-written totals and citations that were not retrieved"
+  - "Two n8n workflow definitions; PII-masked SQLite traces with latency, tokens, and cost per request"
+role:
+  - "Project owner"
+  - "Prompt design, evaluation, backend, automation"
+repository: "https://github.com/Irfandroid/promptline"
+technologies:
+  - "Python"
+  - "FastAPI"
+  - "n8n"
+  - "JSON Schema"
+  - "BM25"
+  - "SQLite"
+  - "GitHub Actions"
+cover: "/images/projects/promptline/cover.svg"
+order: 1
+---
+
+## Context
+
+Prompt changes are usually shipped by editing text in a dashboard. There is no diff, no test, and no record of which version answered a customer. In an outlet group, that text can decide whether a cashier may refund Rp200.000 or whether a platform promo can stack with an outlet discount.
+
+Promptline is the working slice I wanted for that problem. Prompt specs live in git, outputs are validated against a schema, evaluation runs before a version becomes active, and the same guarded service is callable from n8n. The outlet data and SOPs are synthetic; the prompts, gates, and automation path are real.
+
+## What it does
+
+Three prompt contracts cover the daily loop:
+
+- `intent-router` classifies an Indonesian staff question into sales, report, stock, SOP, or out-of-scope, and extracts outlet, period, and item.
+- `daily-report` turns pre-computed sales aggregates into a manager recap. The model writes the narrative; Python owns every number.
+- `sop-answer` answers policy questions from retrieved passages and must return the exact citation ids it used.
+
+`POST /v1/ask` routes a question, runs retrieval or aggregation, calls the prompt, validates the output, and returns answer, sources, prompt version, token usage, and latency. A SQLite log stores the masked question, intent, prompt version, status, latency, tokens, and cost; `/metrics` aggregates them.
+
+Two n8n workflows use the same endpoint: a 07:30 schedule that appends the daily recap to Google Sheets, and a webhook that answers staff SOP questions.
+
+## Architecture
+
+```
+CSV sales + stock ──► deterministic aggregates ──► daily-report prompt ──► schema check
+                                                                    └──► number check
+staff question ──► route ──► BM25 SOP retrieval ──► coverage gate ──► sop-answer prompt
+                                                   └──► handoff          └──► citation check
+                                                                    └──► SQLite run log
+                                                                         └──► /metrics
+```
+
+n8n does not get a special path. If a workflow calls the service, the schema, citation, and money gates still run.
+
+## Decisions
+
+**A prompt is a contract, not a string.** Each version declares its variables, model settings, output schema, and changelog in TOML. Rendering is strict: a missing or unknown variable raises before a model is called. `intent-router` keeps v1, v2, and v3 side by side so a change can be audited.
+
+**Numbers never come from the model.** Sales totals, order counts, discounts, and low-stock lists are computed in Python. The prompt receives those aggregates and is told not to recompute them. After generation, the service compares `total_sales` and `orders` with the source; a mismatch replaces the model answer with a deterministic report.
+
+**Citations are checked after generation.** BM25 returns passages with ids such as `SOP-REF-01#batas-refund-kasir`. Retrieval must clear a score and query-coverage threshold, and the returned citations must be a subset of the retrieved ids. An uncited or invented citation produces a handoff, not a confident answer.
+
+**The evaluation found a prompt defect, not a model defect.** A live run of router v2 with a small local model returned the literal string `sales_summary|report_request|stock_check|sop_question|out_of_scope` as the intent in 21 of 22 cases. The model had copied the pipe-separated example from the prompt. v3 removed the literal and described the field in prose. That is the review loop Promptline is built to make visible: the gate caught a defect that a manual chat test might have missed.
+
+**Fixture and live results are reported separately.** The fixture provider replays recorded JSON so CI is deterministic and free. It proves the harness rejects bad output; it does not prove model quality. Live runs against a local Ollama model go in `reports/` and are never presented as production accuracy.
+
+## Evidence
+
+| Gate | Artifact | Result |
+| --- | --- | --- |
+| Evaluation suite | `evals/*.jsonl` | 33 cases: 22 routing, 3 reports, 8 SOP answers |
+| Harness self-test | `--provider fixture` | 100% pass; validates checks, not model quality |
+| Live router v2 → v3 | `reports/` | 21/22 v2 outputs copied the enum string; see the fix in v3 |
+| Automated tests | `pytest` | 32 passed |
+| Model-altered total | `test_sales_numbers_cannot_be_changed_by_the_model` | Deterministic report replaces the model output |
+| Invented citation | `test_invalid_citation_is_rejected` | Escalation, no answer displayed |
+
+The evaluation checks are intentionally mechanical: JSON Schema, intent equality, exact money fields, citation-id membership, required phrases, forbidden text, and a word limit. A fluent answer that fails one of them is a failed case.
+
+## Limits
+
+- The SOP corpus and sales rows are synthetic and small. BM25 is enough for this slice; a real group needs embeddings, reranking, document ownership, and a review workflow for SOP updates.
+- The fixture suite is a harness test. Live numbers depend on the model and are only as good as the 33 authored cases.
+- The HTTP service uses a deterministic keyword router. The evaluated `intent-router` prompt is not yet wired into the service; that is the next slice.
+- SQLite is single-process, with no authentication or tenant isolation. Production needs Postgres, per-outlet authorization, rate limits, and a retention policy.
+- The n8n workflows have been imported and executed locally against a test sheet, not operated against a production Google Workspace tenant.
+- The local model is a baseline, not a deployment recommendation. Measure on the provider and prompts you will actually run.
