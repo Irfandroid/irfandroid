@@ -66,9 +66,11 @@ n8n does not get a special path. If a workflow calls the service, the schema, ci
 
 **The evaluation found a prompt defect, not a model defect.** A live run of router v2 with a small local model returned the literal string `sales_summary|report_request|stock_check|sop_question|out_of_scope` as the intent in 21 of 22 cases. The model had copied the pipe-separated example from the prompt. v3 removed the literal and described the field in prose. That is the review loop Promptline is built to make visible: the gate caught a defect that a manual chat test might have missed.
 
-**Fixture and live results are reported separately.** The fixture provider replays recorded JSON so CI is deterministic and free. It proves the harness rejects bad output; it does not prove model quality. Live runs against a local Ollama model go in `reports/` and are never presented as production accuracy.
+**Fixture and live results are reported separately.** The fixture provider replays recorded JSON so CI is deterministic and free. It proves the harness rejects bad output; it does not prove model quality. Live runs against a local Ollama model go in `evals/results/` and are never presented as production accuracy.
 
 ## Evidence
+
+Each gate has a public artifact. The numbers below come from the committed suite:
 
 | Gate | Artifact | Result |
 | --- | --- | --- |
